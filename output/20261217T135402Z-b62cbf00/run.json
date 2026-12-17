@@ -1,0 +1,120 @@
+{
+  "batch": "20261217T135402Z-b62cbf00",
+  "totals": {
+    "read": 100870,
+    "normalised": 200,
+    "rejected": 110,
+    "accepted": 100760,
+    "inserted": 0,
+    "updated": 0,
+    "unchanged": 100760,
+    "stored": 100760
+  },
+  "reasons": {
+    "duplicate": 50,
+    "unknown member": 30,
+    "invalid number": 20,
+    "invalid date": 10
+  },
+  "tables": [
+    {
+      "dataset": "departments",
+      "read": 20,
+      "normalised": 0,
+      "rejected": 0,
+      "accepted": 20,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 20,
+      "stored": 20
+    },
+    {
+      "dataset": "members",
+      "read": 2000,
+      "normalised": 0,
+      "rejected": 0,
+      "accepted": 2000,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 2000,
+      "stored": 2000
+    },
+    {
+      "dataset": "attendance",
+      "read": 50000,
+      "normalised": 0,
+      "rejected": 80,
+      "accepted": 49920,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 49920,
+      "stored": 49920
+    },
+    {
+      "dataset": "finance",
+      "read": 20000,
+      "normalised": 0,
+      "rejected": 20,
+      "accepted": 19980,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 19980,
+      "stored": 19980
+    },
+    {
+      "dataset": "visitors",
+      "read": 5000,
+      "normalised": 0,
+      "rejected": 10,
+      "accepted": 4990,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 4990,
+      "stored": 4990
+    },
+    {
+      "dataset": "workers",
+      "read": 350,
+      "normalised": 0,
+      "rejected": 0,
+      "accepted": 350,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 350,
+      "stored": 350
+    },
+    {
+      "dataset": "digital",
+      "read": 15000,
+      "normalised": 200,
+      "rejected": 0,
+      "accepted": 15000,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 15000,
+      "stored": 15000
+    },
+    {
+      "dataset": "registrations",
+      "read": 8000,
+      "normalised": 0,
+      "rejected": 0,
+      "accepted": 8000,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 8000,
+      "stored": 8000
+    },
+    {
+      "dataset": "assets",
+      "read": 500,
+      "normalised": 0,
+      "rejected": 0,
+      "accepted": 500,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 500,
+      "stored": 500
+    }
+  ]
+}

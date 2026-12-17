@@ -1,0 +1,1028 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "factoryName": {
+      "type": "string"
+    },
+    "lakeService": {
+      "type": "string"
+    },
+    "sqlService": {
+      "type": "string"
+    },
+    "fileSystem": {
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.DataFactory/factories/datasets",
+      "name": "[concat(parameters('factoryName'), '/LCC_ValidatedCSV')]",
+      "apiVersion": "2018-06-01",
+      "properties": {
+        "linkedServiceName": {
+          "type": "LinkedServiceReference",
+          "referenceName": "[parameters('lakeService')]"
+        },
+        "type": "DelimitedText",
+        "parameters": {
+          "folder": {
+            "type": "String"
+          },
+          "file": {
+            "type": "String"
+          }
+        },
+        "typeProperties": {
+          "location": {
+            "type": "AzureBlobFSLocation",
+            "fileSystem": "[parameters('fileSystem')]",
+            "folderPath": {
+              "type": "Expression",
+              "value": "@dataset().folder"
+            },
+            "fileName": {
+              "type": "Expression",
+              "value": "@dataset().file"
+            }
+          },
+          "columnDelimiter": ",",
+          "firstRowAsHeader": true,
+          "quoteChar": "\"",
+          "escapeChar": "\"",
+          "encodingName": "UTF-8"
+        }
+      },
+      "dependsOn": []
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/datasets",
+      "name": "[concat(parameters('factoryName'), '/LCC_SQLTable')]",
+      "apiVersion": "2018-06-01",
+      "properties": {
+        "linkedServiceName": {
+          "type": "LinkedServiceReference",
+          "referenceName": "[parameters('sqlService')]"
+        },
+        "type": "AzureSqlTable",
+        "parameters": {
+          "table": {
+            "type": "String"
+          }
+        },
+        "typeProperties": {
+          "schema": "dbo",
+          "table": {
+            "type": "Expression",
+            "value": "@dataset().table"
+          }
+        }
+      },
+      "dependsOn": []
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/pipelines",
+      "name": "[concat(parameters('factoryName'), '/LCC_Publish')]",
+      "apiVersion": "2018-06-01",
+      "properties": {
+        "parameters": {
+          "folder": {
+            "type": "String"
+          }
+        },
+        "concurrency": 1,
+        "activities": [
+          {
+            "name": "Load_departments",
+            "type": "Copy",
+            "dependsOn": [],
+            "policy": {
+              "timeout": "0.01:00:00",
+              "retry": 2,
+              "retryIntervalInSeconds": 30
+            },
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_ValidatedCSV",
+                "parameters": {
+                  "folder": {
+                    "type": "Expression",
+                    "value": "@pipeline().parameters.folder"
+                  },
+                  "file": "departments.csv"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_SQLTable",
+                "parameters": {
+                  "table": "departments"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings",
+                  "recursive": false
+                }
+              },
+              "sink": {
+                "type": "AzureSqlSink",
+                "writeBehavior": "upsert",
+                "upsertSettings": {
+                  "useTempDB": true,
+                  "keys": [
+                    "id"
+                  ]
+                }
+              },
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "id"
+                    },
+                    "sink": {
+                      "name": "id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "event_date"
+                    },
+                    "sink": {
+                      "name": "event_date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "category"
+                    },
+                    "sink": {
+                      "name": "category"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Load_members",
+            "type": "Copy",
+            "dependsOn": [
+              {
+                "activity": "Load_departments",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.01:00:00",
+              "retry": 2,
+              "retryIntervalInSeconds": 30
+            },
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_ValidatedCSV",
+                "parameters": {
+                  "folder": {
+                    "type": "Expression",
+                    "value": "@pipeline().parameters.folder"
+                  },
+                  "file": "members.csv"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_SQLTable",
+                "parameters": {
+                  "table": "members"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings",
+                  "recursive": false
+                }
+              },
+              "sink": {
+                "type": "AzureSqlSink",
+                "writeBehavior": "upsert",
+                "upsertSettings": {
+                  "useTempDB": true,
+                  "keys": [
+                    "id"
+                  ]
+                }
+              },
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "id"
+                    },
+                    "sink": {
+                      "name": "id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "event_date"
+                    },
+                    "sink": {
+                      "name": "event_date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "category"
+                    },
+                    "sink": {
+                      "name": "category"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "department_id"
+                    },
+                    "sink": {
+                      "name": "department_id"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Load_attendance",
+            "type": "Copy",
+            "dependsOn": [
+              {
+                "activity": "Load_members",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.01:00:00",
+              "retry": 2,
+              "retryIntervalInSeconds": 30
+            },
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_ValidatedCSV",
+                "parameters": {
+                  "folder": {
+                    "type": "Expression",
+                    "value": "@pipeline().parameters.folder"
+                  },
+                  "file": "attendance.csv"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_SQLTable",
+                "parameters": {
+                  "table": "attendance"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings",
+                  "recursive": false
+                }
+              },
+              "sink": {
+                "type": "AzureSqlSink",
+                "writeBehavior": "upsert",
+                "upsertSettings": {
+                  "useTempDB": true,
+                  "keys": [
+                    "id"
+                  ]
+                }
+              },
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "id"
+                    },
+                    "sink": {
+                      "name": "id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "event_date"
+                    },
+                    "sink": {
+                      "name": "event_date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "category"
+                    },
+                    "sink": {
+                      "name": "category"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "department_id"
+                    },
+                    "sink": {
+                      "name": "department_id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "member_id"
+                    },
+                    "sink": {
+                      "name": "member_id"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Load_finance",
+            "type": "Copy",
+            "dependsOn": [
+              {
+                "activity": "Load_attendance",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.01:00:00",
+              "retry": 2,
+              "retryIntervalInSeconds": 30
+            },
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_ValidatedCSV",
+                "parameters": {
+                  "folder": {
+                    "type": "Expression",
+                    "value": "@pipeline().parameters.folder"
+                  },
+                  "file": "finance.csv"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_SQLTable",
+                "parameters": {
+                  "table": "finance"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings",
+                  "recursive": false
+                }
+              },
+              "sink": {
+                "type": "AzureSqlSink",
+                "writeBehavior": "upsert",
+                "upsertSettings": {
+                  "useTempDB": true,
+                  "keys": [
+                    "id"
+                  ]
+                }
+              },
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "id"
+                    },
+                    "sink": {
+                      "name": "id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "event_date"
+                    },
+                    "sink": {
+                      "name": "event_date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "category"
+                    },
+                    "sink": {
+                      "name": "category"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "department_id"
+                    },
+                    "sink": {
+                      "name": "department_id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "amount_pence"
+                    },
+                    "sink": {
+                      "name": "amount_pence"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Load_visitors",
+            "type": "Copy",
+            "dependsOn": [
+              {
+                "activity": "Load_finance",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.01:00:00",
+              "retry": 2,
+              "retryIntervalInSeconds": 30
+            },
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_ValidatedCSV",
+                "parameters": {
+                  "folder": {
+                    "type": "Expression",
+                    "value": "@pipeline().parameters.folder"
+                  },
+                  "file": "visitors.csv"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_SQLTable",
+                "parameters": {
+                  "table": "visitors"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings",
+                  "recursive": false
+                }
+              },
+              "sink": {
+                "type": "AzureSqlSink",
+                "writeBehavior": "upsert",
+                "upsertSettings": {
+                  "useTempDB": true,
+                  "keys": [
+                    "id"
+                  ]
+                }
+              },
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "id"
+                    },
+                    "sink": {
+                      "name": "id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "event_date"
+                    },
+                    "sink": {
+                      "name": "event_date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "category"
+                    },
+                    "sink": {
+                      "name": "category"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "department_id"
+                    },
+                    "sink": {
+                      "name": "department_id"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Load_workers",
+            "type": "Copy",
+            "dependsOn": [
+              {
+                "activity": "Load_visitors",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.01:00:00",
+              "retry": 2,
+              "retryIntervalInSeconds": 30
+            },
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_ValidatedCSV",
+                "parameters": {
+                  "folder": {
+                    "type": "Expression",
+                    "value": "@pipeline().parameters.folder"
+                  },
+                  "file": "workers.csv"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_SQLTable",
+                "parameters": {
+                  "table": "workers"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings",
+                  "recursive": false
+                }
+              },
+              "sink": {
+                "type": "AzureSqlSink",
+                "writeBehavior": "upsert",
+                "upsertSettings": {
+                  "useTempDB": true,
+                  "keys": [
+                    "id"
+                  ]
+                }
+              },
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "id"
+                    },
+                    "sink": {
+                      "name": "id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "event_date"
+                    },
+                    "sink": {
+                      "name": "event_date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "category"
+                    },
+                    "sink": {
+                      "name": "category"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "department_id"
+                    },
+                    "sink": {
+                      "name": "department_id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "member_id"
+                    },
+                    "sink": {
+                      "name": "member_id"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Load_digital",
+            "type": "Copy",
+            "dependsOn": [
+              {
+                "activity": "Load_workers",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.01:00:00",
+              "retry": 2,
+              "retryIntervalInSeconds": 30
+            },
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_ValidatedCSV",
+                "parameters": {
+                  "folder": {
+                    "type": "Expression",
+                    "value": "@pipeline().parameters.folder"
+                  },
+                  "file": "digital.csv"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_SQLTable",
+                "parameters": {
+                  "table": "digital"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings",
+                  "recursive": false
+                }
+              },
+              "sink": {
+                "type": "AzureSqlSink",
+                "writeBehavior": "upsert",
+                "upsertSettings": {
+                  "useTempDB": true,
+                  "keys": [
+                    "id"
+                  ]
+                }
+              },
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "id"
+                    },
+                    "sink": {
+                      "name": "id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "event_date"
+                    },
+                    "sink": {
+                      "name": "event_date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "category"
+                    },
+                    "sink": {
+                      "name": "category"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "department_id"
+                    },
+                    "sink": {
+                      "name": "department_id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "views"
+                    },
+                    "sink": {
+                      "name": "views"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Load_registrations",
+            "type": "Copy",
+            "dependsOn": [
+              {
+                "activity": "Load_digital",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.01:00:00",
+              "retry": 2,
+              "retryIntervalInSeconds": 30
+            },
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_ValidatedCSV",
+                "parameters": {
+                  "folder": {
+                    "type": "Expression",
+                    "value": "@pipeline().parameters.folder"
+                  },
+                  "file": "registrations.csv"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_SQLTable",
+                "parameters": {
+                  "table": "registrations"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings",
+                  "recursive": false
+                }
+              },
+              "sink": {
+                "type": "AzureSqlSink",
+                "writeBehavior": "upsert",
+                "upsertSettings": {
+                  "useTempDB": true,
+                  "keys": [
+                    "id"
+                  ]
+                }
+              },
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "id"
+                    },
+                    "sink": {
+                      "name": "id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "event_date"
+                    },
+                    "sink": {
+                      "name": "event_date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "category"
+                    },
+                    "sink": {
+                      "name": "category"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "department_id"
+                    },
+                    "sink": {
+                      "name": "department_id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "member_id"
+                    },
+                    "sink": {
+                      "name": "member_id"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Load_assets",
+            "type": "Copy",
+            "dependsOn": [
+              {
+                "activity": "Load_registrations",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.01:00:00",
+              "retry": 2,
+              "retryIntervalInSeconds": 30
+            },
+            "inputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_ValidatedCSV",
+                "parameters": {
+                  "folder": {
+                    "type": "Expression",
+                    "value": "@pipeline().parameters.folder"
+                  },
+                  "file": "assets.csv"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "type": "DatasetReference",
+                "referenceName": "LCC_SQLTable",
+                "parameters": {
+                  "table": "assets"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings",
+                  "recursive": false
+                }
+              },
+              "sink": {
+                "type": "AzureSqlSink",
+                "writeBehavior": "upsert",
+                "upsertSettings": {
+                  "useTempDB": true,
+                  "keys": [
+                    "id"
+                  ]
+                }
+              },
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "id"
+                    },
+                    "sink": {
+                      "name": "id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "event_date"
+                    },
+                    "sink": {
+                      "name": "event_date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "category"
+                    },
+                    "sink": {
+                      "name": "category"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "department_id"
+                    },
+                    "sink": {
+                      "name": "department_id"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "cost_pence"
+                    },
+                    "sink": {
+                      "name": "cost_pence"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.DataFactory/factories/datasets', parameters('factoryName'), 'LCC_ValidatedCSV')]",
+        "[resourceId('Microsoft.DataFactory/factories/datasets', parameters('factoryName'), 'LCC_SQLTable')]"
+      ]
+    }
+  ]
+}

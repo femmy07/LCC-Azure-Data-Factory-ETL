@@ -1,0 +1,9 @@
+output/
+private/
+__pycache__/
+*.db*
+*.env
+.env
+*.pem
+*.key
+.venv/

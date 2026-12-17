@@ -1,0 +1,21 @@
+id,event_date,category
+1,2022-01-01,Administration
+2,2022-01-01,Finance
+3,2022-01-01,Multimedia
+4,2022-01-01,Digital Communications
+5,2022-01-01,Hospitality
+6,2022-01-01,Welcome
+7,2022-01-01,Facilities
+8,2022-01-01,Outreach
+9,2022-01-01,Music
+10,2022-01-01,Training
+11,2022-01-01,Community
+12,2022-01-01,IT
+13,2022-01-01,Logistics
+14,2022-01-01,Transport
+15,2022-01-01,Creative Arts
+16,2022-01-01,Events
+17,2022-01-01,Publishing
+18,2022-01-01,Support
+19,2022-01-01,Projects
+20,2022-01-01,Operations

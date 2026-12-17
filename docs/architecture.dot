@@ -1,0 +1,27 @@
+digraph LCC {
+graph [bgcolor="#f1f5f6" pad=.35 nodesep=.45 ranksep=.38 fontname="Helvetica" label="LCC    /    DATA FACTORY ETL     •     REFERENCE ARCHITECTURE" labelloc=t fontsize=17 fontcolor="#17344e"]
+node [fontname="Helvetica" fontsize=12 shape=box style="rounded,filled" margin=".2,.14" color="#b8cfdc" fillcolor=white fontcolor="#17344e"]
+edge [fontname="Helvetica" fontsize=10 color="#597489" fontcolor="#17344e"]
+subgraph cluster_lab {
+ label="Local lab     /     Python and SQLite";fontsize=14;style=rounded;color="#92b0bc";margin=18
+ raw [label="Nine synthetic CSV files\n100,870 input records",fillcolor="#15344d",fontcolor=white]
+ qa [label="Validate and standardise\nIDs • dates • categories • references"]
+ reject [label="Quarantine\n110 rejected records",fillcolor="#ffedd8"]
+ db [label="SQLite warehouse\n100,760 accepted records",fillcolor="#d3eee7"]
+ dash [label="Annual KPIs and quality dashboard"]
+ files [label="Full and incremental CSV exports\nPublish only successful batches"]
+ raw -> qa
+ qa -> reject [label=" retain reason"]
+ qa -> db [label=" transactional upsert"]
+ db -> dash
+ db -> files
+}
+subgraph cluster_azure {
+ label="Azure pilot     /     deployment pending";fontsize=14;style=rounded;color="#92b0bc";margin=18
+ lake [label="ADLS Gen2\nVersioned batch folder"]
+ adf [label="Azure Data Factory\nNine ordered Copy activities"]
+ sql [label="Azure SQL Database\nNine tables • upsert by ID",fillcolor="#15344d",fontcolor=white]
+ lake -> adf -> sql
+}
+files -> lake [label=" approved upload",style=dashed]
+}

@@ -1,0 +1,16 @@
+digraph model {
+graph [bgcolor="#f1f5f6" pad=.35 rankdir=LR fontname="Helvetica" label="LCC    /    DATA MODEL     •     ONE TO MANY" labelloc=t fontsize=16 fontcolor="#14364d"]
+node [shape=box style="rounded,filled" color="#bed2dc" fillcolor=white fontname="Helvetica" fontsize=12 margin=".18,.12"]
+edge [color="#45687e" arrowhead=crow]
+departments [label="Departments   20",fillcolor="#16334d",fontcolor=white]
+members [label="Members   2,000",fillcolor="#cceae3"]
+attendance [label="Attendance   49,920"]
+finance [label="Finance   19,980"]
+visitors [label="Visitors   4,990"]
+workers [label="Workers   350"]
+digital [label="Digital   15,000"]
+registrations [label="Registrations   8,000"]
+assets [label="Assets   500"]
+departments -> {members finance visitors digital assets attendance workers registrations}
+members -> {attendance workers registrations} [color="#007367"]
+}

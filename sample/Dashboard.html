@@ -1,0 +1,47 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LCC | Data quality and ministry analytics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#193248;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:28px}header{background:#102b43;color:white;border-radius:16px;padding:28px 32px;border-top:5px solid #d8ae59}
+header b{font-size:12px;letter-spacing:2px;color:#f4d79b}h1{font:normal clamp(26px,4vw,44px) Georgia;margin:12px 0}header p{margin:6px 0;color:#dfebf5}
+nav,.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:22px 0}
+button,select{padding:10px 16px;font:inherit;background:white;color:#153c50;border-radius:8px;border:1px solid #ccdae1;cursor:pointer}
+button[aria-pressed=true]{background:#11675e;color:white;border-color:#11675e}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px}
+article,.panel{border-radius:12px;background:white;padding:18px;border:1px solid #dbe4e9}
+strong{display:block;font-size:clamp(21px,2vw,28px);color:#10655f;font-variant-numeric:tabular-nums}
+h2{font-size:20px;margin:0 0 10px}.panel{margin-top:18px;overflow:auto}table{width:100%;border-collapse:collapse;text-align:right}
+td,th{padding:10px;white-space:nowrap;border-bottom:1px solid #e6ebef}td:first-child,th:first-child{text-align:left;text-transform:capitalize}
+th{background:#e7f0f3}small,footer{color:#496177}footer{padding:18px 0}
+.bar{display:grid;grid-template-columns:145px 1fr 55px;gap:12px;align-items:center;margin:12px 0}
+.track{background:#f0ede7;border-radius:5px;overflow:hidden}.fill{background:#ba682d;height:13px}
+@media(max-width:600px){main{padding:12px}header{padding:20px}.bar{grid-template-columns:115px 1fr 32px}}
+@media print{nav{display:none}main{padding:0}header,header b,header p{background:white;color:black}.panel{break-inside:avoid}table{font-size:10px}td,th{padding:4px}}
+</style></head><body><main><header><b>LIBERTY CHRISTIAN CONNECTIONS • INDEPENDENT CASE STUDY</b>
+<h1>LCC Enterprise Data &amp; Analytics</h1><p>Project 07 &nbsp; / &nbsp; Data quality and ministry activity &nbsp; / &nbsp; 2022–2026</p>
+<p>Entirely fictional figures. No church records or financial statements were used.</p></header>
+<nav><button aria-pressed="true" onclick="view(0)">01 &nbsp; Data quality</button><button aria-pressed="false" onclick="view(1)">02 &nbsp; Ministry activity</button></nav>
+<div id="quality"></div><div id="activity" hidden><div class="line"><label for="period">Reporting period</label><select id="period" onchange="draw()"><option value="">All five years</option></select></div><div id="metrics"></div></div>
+<noscript>Open the local file in a browser with JavaScript enabled or use audit.csv and annual.csv.</noscript>
+<footer id="foot"></footer></main>
+<script>
+const d={"batch": "20261217T125930Z-dc5932f6", "totals": {"read": 100870, "normalised": 200, "rejected": 110, "accepted": 100760, "inserted": 100760, "updated": 0, "unchanged": 0, "stored": 100760}, "reasons": {"duplicate": 50, "unknown member": 30, "invalid number": 20, "invalid date": 10}, "tables": [{"dataset": "departments", "read": 20, "normalised": 0, "rejected": 0, "accepted": 20, "inserted": 20, "updated": 0, "unchanged": 0, "stored": 20}, {"dataset": "members", "read": 2000, "normalised": 0, "rejected": 0, "accepted": 2000, "inserted": 2000, "updated": 0, "unchanged": 0, "stored": 2000}, {"dataset": "attendance", "read": 50000, "normalised": 0, "rejected": 80, "accepted": 49920, "inserted": 49920, "updated": 0, "unchanged": 0, "stored": 49920}, {"dataset": "finance", "read": 20000, "normalised": 0, "rejected": 20, "accepted": 19980, "inserted": 19980, "updated": 0, "unchanged": 0, "stored": 19980}, {"dataset": "visitors", "read": 5000, "normalised": 0, "rejected": 10, "accepted": 4990, "inserted": 4990, "updated": 0, "unchanged": 0, "stored": 4990}, {"dataset": "workers", "read": 350, "normalised": 0, "rejected": 0, "accepted": 350, "inserted": 350, "updated": 0, "unchanged": 0, "stored": 350}, {"dataset": "digital", "read": 15000, "normalised": 200, "rejected": 0, "accepted": 15000, "inserted": 15000, "updated": 0, "unchanged": 0, "stored": 15000}, {"dataset": "registrations", "read": 8000, "normalised": 0, "rejected": 0, "accepted": 8000, "inserted": 8000, "updated": 0, "unchanged": 0, "stored": 8000}, {"dataset": "assets", "read": 500, "normalised": 0, "rejected": 0, "accepted": 500, "inserted": 500, "updated": 0, "unchanged": 0, "stored": 500}], "annual": [["2022", 3398, 1002, 525, 237636, 12236722, 11663173], ["2023", 5327, 1005, 940, 242029, 12004869, 12426814], ["2024", 7347, 995, 1264, 243692, 11784389, 12422773], ["2025", 11527, 953, 1855, 242022, 12197641, 12048521], ["2026", 22321, 1035, 3416, 241916, 11399522, 11987937]]}, t=d.totals, el=id=>document.getElementById(id);
+const n=x=>x.toLocaleString('en-GB'),gbp=x=>(x/100).toLocaleString('en-GB',{style:'currency',currency:'GBP'});
+function cards(pairs){return '<section>'+pairs.map(([k,v])=>'<article>'+k+'<strong>'+v+'</strong></article>').join('')+'</section>'}
+function table(head,rows){return '<table><thead><tr>'+head.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function view(i){el('activity').hidden=!i;el('quality').hidden=!!i;document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+let bars=Object.entries(d.reasons).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="bar"><span>'+k+'</span><div class="track"><div class="fill" style="width:'+100*v/t.rejected+'%"></div></div><b>'+n(v)+'</b></div>').join('');
+el('quality').innerHTML=cards([['Source rows',n(t.read)],['Standardised',n(t.normalised)],['Quarantined',n(t.rejected)],['Accepted',n(t.accepted)],['Acceptance rate',t.read?(100*t.accepted/t.read).toFixed(2)+'%':'N/A']])+
+'<div class="panel"><h2>Before and after validation</h2><p>Standardised records are included in accepted totals. Rejected records are retained separately.</p>'+
+table(['Dataset','Input','Standardised','Rejected','Accepted','Inserted','Updated','Unchanged'],d.tables.map(r=>[r.dataset,...['read','normalised','rejected','accepted','inserted','updated','unchanged'].map(k=>n(r[k]))]))+'</div>'+
+'<div class="panel"><h2>Reasons for quarantine</h2>'+(bars||'No rejections')+'</div>';
+d.annual.forEach(r=>el('period').add(new Option(r[0],r[0])));
+function draw(){
+ let rows=d.annual.filter(r=>!el('period').value||r[0]===el('period').value), sum=i=>rows.reduce((a,r)=>a+r[i],0);
+ el('metrics').innerHTML=cards([['Attendance visits',n(sum(1))],['Visitor records',n(sum(2))],['Registrations',n(sum(3))],['Digital views',n(sum(4))]])+
+ '<div class="panel"><h2>Activity by year</h2>'+table(['Year','Visits','Visitors','Registrations','Views'],rows.map(r=>[r[0],...r.slice(1,5).map(n)]))+'<p>Visits and views count activity. One person may contribute more than once.</p></div>'+
+ '<div class="panel"><h2>Illustrative cash movements</h2>'+cards([['Income',gbp(sum(5))],['Costs',gbp(sum(6))],['Net',gbp(sum(5)-sum(6))]])+
+ table(['Year','Income','Costs','Net'],rows.map(r=>[r[0],gbp(r[5]),gbp(r[6]),gbp(r[5]-r[6])]))+'</div>';
+}
+draw();el('foot').textContent='Batch '+d.batch+' • Quality covers this input batch. Ministry totals use the complete local warehouse.';
+</script></body></html>
